@@ -45,3 +45,10 @@ poglej in probaj popraviti bug v OPNS
 23.11
 
 Dodaj še linear strecth (in histogram strectch)!
+
+
+28.11. 
+
+Vzemi si break od implementacij vizualizacij
+Napiši algoritem PDAL - za pretvarjanje LAZ points v TIFF points
+Spoznaj osnove kvantitativne metode vizualizacije - LASPY 
