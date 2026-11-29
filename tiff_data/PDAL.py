@@ -11,6 +11,15 @@ orodja v QGIS-u - Fill No Data.
      - 18min 12 sek - resolution=0.5, window_size=6, radius=5
      - 47min 21 sek - resolution=0.25, window_size=6, radius=5
 
+30.11.2026
+
+     - 59min 17 sek - resolution=0.25, window_size=3, radius=7
+     - 11min 22 sek - resolution=0.5, window_size=3, radius=1.5, power=2
+     - 10min 39 sek - -II- [samo območje zamenjal - len(las.points) = 9844089]
+     - 11min 2 sek - -II- [dodal 'ignore'[7:7] in output_type='idw']
+     - 11min 48 sek - -II- [zbrisal filters.elm]
+     - 11min 48 sek- -II- window_size=5, radius=2.5
+
 '''
 
 import json 
@@ -20,13 +29,13 @@ pipeline_json = {
     'pipeline': [
         {
             'type': 'readers.las',
-            'filename': r"C:\Users\jakad\Downloads\GKOT_464_88.laz",
+            'filename': r".laz",
         },
-        {
-            'type': 'filters.elm',
-            'cell': 10.0,
-            'threshold': 0.5
-        },
+        #{
+        #    'type': 'filters.elm',
+        #    'cell': 10.0,
+        #    'threshold': 0.5
+        #},
         {
             'type': 'filters.outlier',
             'method': 'radius',
@@ -34,38 +43,41 @@ pipeline_json = {
             'min_k': 2,
         },
         {
+            'type': 'filters.range', 
+            'limits': 'Classification[2:2], Classification[6:6]',
+        },
+        {
             'type': 'filters.smrf',
             'window': 10,
             'scalar': 1.25,
             'slope': 0.3,
             'threshold': 0.45,
-            'returns': 'last',
+            'returns': 'last, only',
             'cell': 0.5,
-        },
-        {
-            'type': 'filters.range', 
-            'limits': 'Classification[2:2], Classification[6:6]',
+            'ignore': 'Classification[7:7]',
         },
         {
             'type':'writers.las',
-            'filename': r'C:\Users\jakad\Downloads\jakadacar_4.laz',
+            'filename': r'.laz',
             'forward': 'all',
             'minor_version': '4',
             'dataformat_id': '8'
         },
         {
+            #IDW - Inverse Distance Weigthes - to ja napgostoejša raba pri izdelavi DEM
+            #za uravnoteženje oblakov med sabo v rasterski datoteki. 
             'type':'writers.gdal',
-            'filename': r'C:\Users\jakad\Downloads\jakadacar_4.tiff', 
-            'resolution': 0.25, #0.5
+            'filename': r'.tiff', 
+            'resolution': 0.5, #0.5
             'output_type': 'idw',
             'gdaldriver': 'GTiff',
             'nodata': -9999,
-            #Vedno upoštevaj formulo resolution * window_size = window
-            #V tem primeru je velikost okna 3
             #Funkcija pa je, da zapolni čim večje praznine, ki jih je pustil filter SMRF
-            'window_size': 3,#prej sem imel 6  
+            'window_size': 5,#prej sem imel 6  
             #Iskalni radius je 5 metrov
-            'radius': 7 #prej sem imel 3 
+            'power': 2, #Eksponentna razdalja, ko izračuna med IDW. Bližje točki imajo višjo pomembnost kot tiste, ki so nekoliko oddaljene 
+            'radius': 2.5, #prej sem imel 3 
+            'output_type': 'idw'
         }
 
     ]
@@ -78,3 +90,4 @@ try:
     print(f"{count} število točk ")
 except Exception as e:
     print(f"ERROR: {e}")
+
