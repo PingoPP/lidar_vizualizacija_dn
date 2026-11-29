@@ -1,3 +1,5 @@
+
+
 1760x2460 - Krajinska arheologija - za faks
 
 Pozdravljeni! 
@@ -52,3 +54,7 @@ Dodaj še linear strecth (in histogram strectch)!
 Vzemi si break od implementacij vizualizacij
 Napiši algoritem PDAL - za pretvarjanje LAZ points v TIFF points
 Spoznaj osnove kvantitativne metode vizualizacije - LASPY 
+
+29.11.
+
+najdi idealno razmerje v algoritmu PDAL za čim bolj kakovostno interpretacijo
