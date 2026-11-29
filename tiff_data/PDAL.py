@@ -19,6 +19,9 @@ orodja v QGIS-u - Fill No Data.
      - 11min 2 sek - -II- [dodal 'ignore'[7:7] in output_type='idw']
      - 11min 48 sek - -II- [zbrisal filters.elm]
      - 11min 48 sek- -II- window_size=5, radius=2.5
+     - 12min 24 sek - -II- output_type='all'
+     - 12min 51 sek - filters.smrf --> slope = 0.15; threshold = 0.25 ; -II-
+     - 10min 28 sek - filters.smrf --> scalar = 1.5, slope = 0.4, threshold = 0.25; -II-
 
 '''
 
@@ -29,7 +32,7 @@ pipeline_json = {
     'pipeline': [
         {
             'type': 'readers.las',
-            'filename': r".laz",
+            'filename': r"C:\Users\jakad\Downloads\GKOT_463_90.laz",
         },
         #{
         #    'type': 'filters.elm',
@@ -49,16 +52,16 @@ pipeline_json = {
         {
             'type': 'filters.smrf',
             'window': 10,
-            'scalar': 1.25,
-            'slope': 0.3,
-            'threshold': 0.45,
+            'scalar': 1.5, #1.25
+            'slope': 0.4, #0.3 #0.15
+            'threshold': 0.25, #0.45 
             'returns': 'last, only',
             'cell': 0.5,
             'ignore': 'Classification[7:7]',
         },
         {
             'type':'writers.las',
-            'filename': r'.laz',
+            'filename': r'C:\Users\jakad\Downloads\jakadacar12.laz',
             'forward': 'all',
             'minor_version': '4',
             'dataformat_id': '8'
@@ -67,8 +70,8 @@ pipeline_json = {
             #IDW - Inverse Distance Weigthes - to ja napgostoejša raba pri izdelavi DEM
             #za uravnoteženje oblakov med sabo v rasterski datoteki. 
             'type':'writers.gdal',
-            'filename': r'.tiff', 
-            'resolution': 0.5, #0.5
+            'filename': r'C:\Users\jakad\Downloads\jakadacar12.tiff', 
+            'resolution': 0.5, #0.5 [resolution] * sqrt(2)
             'output_type': 'idw',
             'gdaldriver': 'GTiff',
             'nodata': -9999,
@@ -77,7 +80,6 @@ pipeline_json = {
             #Iskalni radius je 5 metrov
             'power': 2, #Eksponentna razdalja, ko izračuna med IDW. Bližje točki imajo višjo pomembnost kot tiste, ki so nekoliko oddaljene 
             'radius': 2.5, #prej sem imel 3 
-            'output_type': 'idw'
         }
 
     ]
@@ -90,4 +92,3 @@ try:
     print(f"{count} število točk ")
 except Exception as e:
     print(f"ERROR: {e}")
-
