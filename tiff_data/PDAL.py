@@ -23,7 +23,11 @@ orodja v QGIS-u - Fill No Data.
      - 12min 51 sek - filters.smrf --> slope = 0.15; threshold = 0.25 ; -II-
      - 10min 28 sek - filters.smrf --> scalar = 1.5, slope = 0.4, threshold = 0.25; -II-
 
+31.11.2026
+     - 12min 40 sek - filters.assign, assignment=classification[:]=0
+     - 3min 33 sek - samo readers.las, filters.range, writers.las, writers.gdal
 '''
+
 
 import json 
 import pdal 
@@ -39,29 +43,33 @@ pipeline_json = {
         #    'cell': 10.0,
         #    'threshold': 0.5
         #},
+        #{
+        #    'type': 'filters.outlier',
+        #    'method': 'radius',
+        #    'radius': 1.0,
+        #    'min_k': 2,
+        #},
+        #{
+        #    'type': 'filters.assign',
+        #    'assignment': 'Classification[:]=0', #ponastavi vrednost atributa Classification na 0 (več informacij glej filters.range)
+        #},
+        #{
+        #    'type': 'filters.smrf',
+        #    'window': 10,
+        #    'scalar': 1.5, #1.25
+        #    'slope': 0.4, #0.3 #0.15
+        #    'threshold': 0.25, #0.45 
+        #    'returns': 'last, only',
+        #    'cell': 0.5,
+        #    'ignore': 'Classification[7:7]',
+        #},
         {
-            'type': 'filters.outlier',
-            'method': 'radius',
-            'radius': 1.0,
-            'min_k': 2,
-        },
-        {
-            'type': 'filters.range', 
+            'type': 'filters.range',                     
             'limits': 'Classification[2:2], Classification[6:6]',
         },
         {
-            'type': 'filters.smrf',
-            'window': 10,
-            'scalar': 1.5, #1.25
-            'slope': 0.4, #0.3 #0.15
-            'threshold': 0.25, #0.45 
-            'returns': 'last, only',
-            'cell': 0.5,
-            'ignore': 'Classification[7:7]',
-        },
-        {
             'type':'writers.las',
-            'filename': r'C:\Users\jakad\Downloads\jakadacar12.laz',
+            'filename': r'C:\Users\jakad\Downloads\jakadacar14.laz',
             'forward': 'all',
             'minor_version': '4',
             'dataformat_id': '8'
@@ -70,7 +78,7 @@ pipeline_json = {
             #IDW - Inverse Distance Weigthes - to ja napgostoejša raba pri izdelavi DEM
             #za uravnoteženje oblakov med sabo v rasterski datoteki. 
             'type':'writers.gdal',
-            'filename': r'C:\Users\jakad\Downloads\jakadacar12.tiff', 
+            'filename': r'C:\Users\jakad\Downloads\jakadacar14.tiff', 
             'resolution': 0.5, #0.5 [resolution] * sqrt(2)
             'output_type': 'idw',
             'gdaldriver': 'GTiff',
@@ -92,3 +100,4 @@ try:
     print(f"{count} število točk ")
 except Exception as e:
     print(f"ERROR: {e}")
+
