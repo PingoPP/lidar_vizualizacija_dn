@@ -101,3 +101,91 @@ try:
 except Exception as e:
     print(f"ERROR: {e}")
 
+---------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------
+
+
+import json 
+import pdal 
+
+pipeline_json = {
+    'pipeline': [
+        {
+            'type': 'readers.las',
+            'filename': r"C:\Users\jakad\Downloads\GKOT_504_69.laz",
+            'tag': 'merge1'
+        },
+        {
+            'type': 'readers.las',
+            'filename': r"C:\Users\jakad\Downloads\GKOT_503_68.laz",
+            'tag': 'merge2'
+        },
+        {
+            'type': 'readers.las',
+            'filename': r"C:\Users\jakad\Downloads\GKOT_503_67.laz",
+            'tag': 'merge3'
+        },
+        {
+            'type': 'readers.las',
+            'filename': r"C:\Users\jakad\Downloads\GKOT_503_69.laz",
+            'tag': 'merge4'
+        },
+        {
+            'type': 'readers.las',
+            'filename': r"C:\Users\jakad\Downloads\GKOT_504_67.laz",
+            'tag': 'merge5'
+        },
+        {
+            'type': 'readers.las',
+            'filename': r"C:\Users\jakad\Downloads\GKOT_504_68.laz",
+            'tag': 'merge6'
+        },
+        {
+            'type': 'filters.merge',
+            'inputs': ['merge1', 'merge2', 'merge3', 'merge4', 'merge5', 'merge6'],
+            'tag': 'merged'
+        },
+        {
+            'type': 'filters.range',
+            'limits': 'Classification[2:2], Classification[6:6]',
+            'inputs': ['merged'],
+            'tag': 'filtered'
+        },
+       # {
+       #     'type': 'writers.las',
+       #     'inputs': ['filtered'],
+       #     'filename': r'C:\Users\jakad\Downloads\CivngerHOT.laz',
+       #     'forward': 'all',
+       #     'minor_version': '4',
+       #     'dataformat_id': '8',
+       # },
+        #{
+        #    'type': 'writers.gdal',
+        #    'inputs': ['filtered'],
+        #    'filename': r'C:\Users\jakad\Downloads\CivngerNotSoHot.tiff',
+        #    'resolution': 0.5,
+        #    'output_type': 'idw',
+        #    'gdaldriver': 'GTiff', 
+        #    'nodata': -9999,
+        #    'radius': 2.0, 
+        #    'window_size': 3,
+        #    'power': 2,
+            
+        #}
+        {
+            'type': 'filters.faceraster',
+            'inputs': ['filtered'],
+            'resolution': 0.5,
+            'tag': 'rasterized'
+        },
+        {
+            'type': 'writers.raster',
+            'inputs': ['rasterized'],
+            'filename': r'C:\Users\jakad\Downloads\CivngerHOT.tiff',
+            'nodata': -9999,
+        },
+    ]
+}
+
+pipeline = pdal.Pipeline(json.dumps(pipeline_json))
+print(pipeline.execute(), 'točk')
