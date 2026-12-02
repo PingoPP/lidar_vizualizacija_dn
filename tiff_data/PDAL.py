@@ -26,7 +26,14 @@ orodja v QGIS-u - Fill No Data.
 31.11.2026
      - 12min 40 sek - filters.assign, assignment=classification[:]=0
      - 3min 33 sek - samo readers.las, filters.range, writers.las, writers.gdal
+
+2.12.2026
+
+Spremenil teksturo kode, ter poenostavil, za čim bolj kvalitetno vizualizacijo
+Uporaba matematičnega filtera delaunay
+
 '''
+
 
 
 import json 
