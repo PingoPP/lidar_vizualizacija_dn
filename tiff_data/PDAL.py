@@ -110,8 +110,22 @@ except Exception as e:
 
 ---------------------------------------------------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------------------------------------------------
+'''
+82874324 število točk [velikost datoteke: 
+                                        tiff = 183 MB
+                                        laz = 781 MB 
+                                             504_69 = 258 MB
+                                             503_68 = 242 MB
+                                             503_67 = 235 MB
+                                             503_69 = 231 MB
+                                             504_67 = 204 MB
+                                             504_68 = 183 MB
+                                        ]
+---------------------
+[t] = 16min 13.9s
+---------------------
 
-
+'''
 import json 
 import pdal 
 
@@ -180,19 +194,29 @@ pipeline_json = {
             
         #}
         {
-            'type': 'filters.faceraster',
+            'type': 'filters.delaunay',
             'inputs': ['filtered'],
+            'tag': 'delaunay'
+        },
+        {
+            'type': 'filters.faceraster',
+            'inputs': ['delaunay'],
             'resolution': 0.5,
             'tag': 'rasterized'
         },
         {
             'type': 'writers.raster',
             'inputs': ['rasterized'],
-            'filename': r'C:\Users\jakad\Downloads\CivngerHOT.tiff',
+            'filename': r'C:\Users\jakad\Downloads\CivngerSOOO_HOOT.tiff',
             'nodata': -9999,
-        },
+        }
     ]
 }
 
 pipeline = pdal.Pipeline(json.dumps(pipeline_json))
-print(pipeline.execute(), 'točk')
+
+try: 
+    count = pipeline.execute()
+    print(f"{count} število točk ")
+except Exception as e:
+    print(f"ERROR: {e}")
