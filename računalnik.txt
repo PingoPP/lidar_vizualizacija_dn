@@ -2,4 +2,4 @@ ASUS Vivabook 15 OLED
 
 Procesor: Ryzen 7 7730U [jedro CPU: 8]
 GB/Ram: 16 
-SSD: 512 GM
+SSD: 512 GB
