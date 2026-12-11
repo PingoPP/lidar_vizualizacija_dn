@@ -58,3 +58,12 @@ Spoznaj osnove kvantitativne metode vizualizacije - LASPY
 29.11.
 
 najdi idealno razmerje v algoritmu PDAL za čim bolj kakovostno interpretacijo
+
+11.12 [comeback po dveh izpitih, kolokviju ter pisanju seminarske naloge]
+V vmesenm času sem se igral s PDAL-om in se odločil, da bom uporabil interpolacijo deaulany triangle, zaradi boljše vizualizacije (subjektivno mnenje). Bom pa pogledal, članek, ki sta ga napisala Štular in Lozić... 
+
+Prikaz point clouds - algoritem
+PDAL --> dodaj komentarje 
+OPENNESS vizualizacijo popravi in poglej, kako funkcionira na datoteki 
+Poglej članek nekega italjsnekga gradu - la casta di mona 
+
