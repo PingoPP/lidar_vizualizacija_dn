@@ -107,7 +107,7 @@ pipeline_json = {
         {
             'type': 'writers.raster',
             'inputs': ['rasterized'],
-            'filename': r'C:\Users\jakad\Downloads\CivngerSOOO_HOOT.tiff',
+            'filename': r'xxx.tiff',
             'nodata': -9999,
         }
     ]
