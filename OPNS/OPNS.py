@@ -1,6 +1,6 @@
 '''
 Avtor / Author: Jaka Dacar
-Nazadnje spremenjeno / Last changed: 20.11.2026
+Nazadnje spremenjeno / Last changed: 12.12.2026
 Testirano / tested: NAN
 
 Ta algoritem je uporabljen za uporabo vizualizacijske tehnike - Openness (v nadaljevanju bom uporabil besedo 'OPNS')
@@ -9,8 +9,6 @@ That algorithm was made for visualisation tecnique - Openness (in continute, I w
 
 Algoritem je bil ustvarjen v sklopu diplomske naloge
 Algorithm was made as part of bachelor thesis
-
-Problem: directions!
 '''
 
 from pathlib import Path
@@ -43,7 +41,7 @@ def opns_comp(
 
     pad = int(np.ceil(radius_max))
     #hb
-    height = np.pad(dem, pad, mode='reflect')   # če edge da nezaželen rezultat, probaj 'edge'
+    height = np.pad(dem, pad, mode='reflect')   # če rob da nezaželen rezultat, probaj 'edge'
     rows, columns = dem.shape
     #ha
     center = height[pad : pad + rows, 
@@ -92,7 +90,7 @@ def opns_comp(
         dx = np.sin(az_rad)
         dy = -np.cos(az_rad)
 
-        slope_max = np.full(dem.shape, -100 , dtype=np.float32)   
+        slope_max = np.full(dem.shape, -10 , dtype=np.float32)   
         #slope_min = np.full(dem.shape, np.inf, dtype=np.float32)
 
     for r in radi:
@@ -114,7 +112,7 @@ def opns_comp(
         #slope_min = np.fmin(slope_min, slope)
 
         #count = np.zeros(dem.shape, dtype=np.float32)
-    valid = (slope_max > -100)  #& np.isfinite(slope_min)
+    valid = (slope_max > -10)  #& np.isfinite(slope_min)
         
     max_angle=np.arctan(slope_max)
     #min_angle=np.arctan(slope_min)
@@ -142,17 +140,6 @@ def opns_comp(
 
     pos = np.full(dem.shape, np.nan, dtype=np.float32)
     neg = np.full(dem.shape, np.nan, dtype=np.float32)
-
-    ground = 1.0
-    
-    relief = np.zeros(pos.shape, dtype=np.float32)
-    relief[pos > 90 + ground] = 1
-    relief[pos < 90 + ground] = 2
-    relief[np.isnan(pos)] = 0
-
-    relief[neg < 90 + ground] = 2
-    relief[neg > 90 + ground] = 1
-    relief[np.isnan(neg)] = 0
 
     pos = zenith / directions
     neg = nadir / directions
@@ -215,19 +202,41 @@ def opns(
 
     return pos_opns, neg_opns
 
-def relief(pos, neg):
+#-----------------------------------------------------------------------------------------------------------------------------------
+# LINEAR STRETCH (histogram stretch) 
+#-----------------------------------------------------------------------------------------------------------------------------------
+
+def linear_stretch(raster, min_val, max_val):
+    raster = np.asarray(raster, dtype=np.float32)
+    
+    return np.clip((raster - min_val) / (max_val - min_val), 0, 1)
+
+pos_opns, neg_opns = opns(
+                            dem,
+                            resolution=0.5,
+                            radius_max=10,
+                        )
+pos_stretch = linear_stretch(pos_opns, 65, 95)
+pos_stretch = linear_stretch(neg_opns, 60, 95)
+
+    #return pos_stretch_opns, neg_stretch_opns
+
+    #return pos_opns, neg_opns
+
+def relief(pos_opns, neg_opns):
     ground = 1.0
 
-    relief = np.zeros(pos.shape, dtype=np.float32)
-    relief[pos > 90 + ground] = 1
-    relief[pos < 90 + ground] = 2
-    relief[np.isnan(pos)] = 0
+    relief = np.zeros(pos_opns.shape, dtype=np.float32)
+    relief[pos_opns > 90 + ground] = 1
+    relief[pos_opns < 90 + ground] = 2
+    relief[np.isnan(pos_opns)] = 0
 
-    relief[neg < 90 + ground] = 2
-    relief[neg > 90 + ground] = 1
-    relief[np.isnan(neg)] = 0
+    relief[neg_opns < 90 + ground] = 2
+    relief[neg_opns > 90 + ground] = 1
+    relief[np.isnan(neg_opns)] = 0
 
-    return pos, neg
+    return pos_opns, neg_opns
+
 
 #-----------------------------------------------------------------------------------------------------------------------------------
 # SHRANJEVANJE
