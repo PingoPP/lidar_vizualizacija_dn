@@ -28,7 +28,6 @@ import rvt.default
 from pathlib import Path
 import numpy as np
 #import rasterio as rio
-#import matplotlib.pyplot as plt 
 import glob
 from datetime import datetime
 
@@ -43,7 +42,7 @@ input_dir = Path(r'C:\Users\jakad\OneDrive\Desktop\diplomska naloga')
 output_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga\Multidirectional Hillshade - RVT\output_data")
 output_dir.mkdir(parents=True, exist_ok=True)
 
-files = glob.glob('*tiff' or '*tif',
+files = glob.glob('*tiff',
                   root_dir=input_dir,
                   recursive=True)
 files = [f for f in files if '.tiff.checkpoints' not in f]
@@ -57,21 +56,28 @@ print(files)
 # slope in aspect nastavljena na None, to ne pomeni, da se ne uporabljata.
 # Ravno nasprotno: funkcija ju izračuna sama, in sicer z osnovno formulo.
 def mh(
-    input_data,
-    output_data
+   input_data,
+   output_data
     ):
 
 
-    data_dict = rvt.default.get_raster_arr(str(input_data))
-    dem = np.asarray(data_dict['array'], dtype=np.float64)
-    no_data = data_dict['no_data']
-    resolution = data_dict['resolution']
-    resolution_x = resolution[0]
-    resolution_y = resolution[1]
+   data_dict = rvt.default.get_raster_arr(str(input_data))
+   dem = np.asarray(data_dict['array'], dtype=np.float64)
+   no_data = data_dict['no_data']
+   resolution = data_dict['resolution']
+   resolution_x = resolution[0]
+   resolution_y = resolution[1]
 
+   rvt.vis.byte_scale(
+      data=dem, 
+      c_min=2,
+      c_max=2,
+      high=255,
+      low=0,
+      no_data=np.nan
+   )
 
-
-    mh_run = rvt.vis.multi_hillshade(
+   mh_run = rvt.vis.multi_hillshade(
       dem=dem,
       resolution_x=resolution_x,
       resolution_y=resolution_y,
@@ -81,42 +87,30 @@ def mh(
       aspect=None,
       ve_factor=1,
       no_data=no_data
-    )
+   )
 
-    default = rvt.default.DefaultValues()
-    default.mhs_compute = True
-    default.mhs_save_8bit = True
-    default.mhs_save_float = False
-    #Za multidirectional hillshade je priporočljivo uporaba linearnim raztegom histograma z cut off 2%            
-    default.mhs_bytscl = ('precent', 2, 2)
-
-    if output_data.exists():
+   if output_data.exists():
       stamp=datetime.now().strftime('%Y%m%d_%H%M')
       output_data = output_data.with_name(f'{output_data.stem}_{stamp}{output_data.suffix}')
 
-    rvt.default.save_raster(
+   rvt.default.save_raster(
         src_raster_path=str(input_data),
         out_raster_path=str(output_data),
         out_raster_arr=mh_run.astype(np.float64),
         no_data=np.nan     
         )
 
-    return output_data
+   return output_data
+
 
 #-----------------------------------------------------------------------------------------------------------------------------------
 #SHRANJEVANJE 
 #-----------------------------------------------------------------------------------------------------------------------------------
 
-for tif in input_dir.glob('*tiff' or '*tif'):
+for tif in input_dir.glob('*tiff'):
    out = output_dir / f'{tif.stem}_mhs.tiff'
    print(f'Shranjeno: {mh(tif, out)}')
 
-
-#-----------------------------------------------------------------------------------------------------------------------------------
-#PRIKAZ HISTOGRAM STRETCHING 
-#-----------------------------------------------------------------------------------------------------------------------------------
-def histogram():
-   
 
 #-----------------------------------------------------------------------------------------------------------------------------------
 #HITER PRIKAZ MULTIDIRECTIONAL HILLSHADE-ja z MATPLOTLIB-om
