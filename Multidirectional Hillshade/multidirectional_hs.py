@@ -1,6 +1,6 @@
 '''
 Avtor / Author: Jaka Dacar 
-Nazadnje spremenjeno / Last changed: 11.11.2026
+Nazadnje spremenjeno / Last changed: 14.12.2026
 Testirano / tested: 11.11.2026
 
 Ta algoritem je uporabljen za uporabo vizualizacijske tehnike - večsmerno senčenje oz. Multidirect Hillshade (v nadaljevanju bom uporabil besedo 'multidirectional hillshade')
@@ -17,6 +17,7 @@ import rasterio as rio
 from pathlib import Path 
 import glob
 from datetime import datetime
+import matplotlib.pyplot as plt
 
 
 #-----------------------------------------------------------------------------------------------------------------------------------
@@ -87,11 +88,17 @@ def multidirectional_hillshade(
     #az = azimuths
 
 
-    lights = {          
-        'gold': {'azimuth': 210, 'altitude': 70, 'r': 255, 'g': 170, 'b': 40},
-        'blue': {'azimuth': 335, 'altitude': 25, 'r': 40, 'g': 110, 'b': 225},
-        'gray': {'azimuth': 60, 'altitude': 10, 'r': 70, 'g': 90, 'b': 120},      
-    }
+#na splošno pa koda deluje tako, da je sestavljena iz dveh osnovnih funckij in sicer : azimut (prva številka) in RGB (zadnji tri številke). Na podlagi teh lahko narediš neomejeno različnih kombinacij, ki ti jo lahko prinese sama koda
+#'ime': (azimut, Red, Green, Blue).
+#pri tem n in az nimata nobene povezave, saj sta povsem ločena
+    lights = {
+    'nw_gold':   {'azimuth': 315, 'altitude': 50, 'r': 255, 'g': 230, 'b': 180}, # Glavna svetloba
+    'w_amber':   {'azimuth': 255, 'altitude': 30, 'r': 235, 'g': 155, 'b': 75},  # Topli zahod
+    'sw_violet': {'azimuth': 195, 'altitude': 15, 'r': 130, 'g': 100, 'b': 150}, # Mehke sence JZ
+    'se_indigo': {'azimuth': 135, 'altitude': 25, 'r': 65,  'g': 95,  'b': 175}, # Glavna nasprotna senca
+    'e_cyan':    {'azimuth': 75,  'altitude': 35, 'r': 95,  'g': 165, 'b': 215}, # Svež vzhod
+    'n_slate':   {'azimuth': 15,  'altitude': 20, 'r': 115, 'g': 135, 'b': 160}, # Nevtralni sever
+}
 
 #vključevanje weight z RGB, ki normalizira vsak kanal, da ostanejo v vrednosti med 0 in 1
     rgb = np.zeros(dtm.shape + (3,), dtype=float)
@@ -167,7 +174,38 @@ def rasterio_process(tif):
         zfactor=2.0
     )
 
-    mhs = np.asarray(mhs, dtype=np.float64)
+    def linear_cutoff(raster, low=2, high=98):
+        raster = np.asarray(raster, dtype=np.float32)
+        min_val, max_val = np.nanpercentile(raster, [low, high])
+        return np.clip((raster - min_val) / (max_val - min_val), 0, 1)
+
+    mhs_stretch = np.stack([linear_cutoff(band) for band in mhs]) #mhs ima cut-off 2%!! prilagodi algoritem k temu!
+
+    def histogram(image): 
+        histo = np.zeros(shape=(256,1))
+        s = image.shape
+        for i in range(s[0]):
+            for j in range(s[1]):
+                k=image[i,j]
+                histo[k,0]=histo[k,0]+1
+        return histo
+
+    valid_mhs = mhs_stretch[np.isfinite(mhs_stretch)]
+    #valid_mhss = mhs[np.isfinite(mhs)]
+
+
+    mhs_hist, bin_edges = np.histogram(valid_mhs, bins=256, range=(0, 1))
+
+    #mhs_hist, bin_edges2 = np.histogram(valid_mhss)
+    
+    histogm = mhs_hist.reshape(-1, 1)
+    plt.figure()
+    plt.title('MHS s histogram stretch')
+    plt.plot(bin_edges[:-1], histogm)
+    plt.legend(['MHS'])
+    plt.show()
+
+    mhs = np.asarray(mhs_stretch, dtype=np.float64)
     if mhs.ndim == 2:
         mhs = mhs[np.newaxis, ...]
     elif mhs.ndim == 3 and mhs.shape[-1] < mhs.shape[0]:
