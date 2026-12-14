@@ -1,6 +1,6 @@
 '''
 Avtor / Author: Jaka Dacar 
-Nazadnje spremenjeno / Last changed: 31.10.2026
+Nazadnje spremenjeno / Last changed: 14.12.2026
 Testirano / tested: 11.11.2026
 
 Ta algoritem je uporabljen za uporabo vizualizacijske tehnike - večsmerno senčenje oz. Multidirect Hillshade s pomočjo RVT oz. Relief Visualization Toolbox(v nadaljevanju bom uporabil besedo 'multidirectional hillshade')
@@ -81,8 +81,14 @@ def mh(
       aspect=None,
       ve_factor=1,
       no_data=no_data
-
     )
+
+    default = rvt.default.DefaultValues()
+    default.mhs_compute = True
+    default.mhs_save_8bit = True
+    default.mhs_save_float = False
+    #Za multidirectional hillshade je priporočljivo uporaba linearnim raztegom histograma z cut off 2%            
+    default.mhs_bytscl = ('precent', 2, 2)
 
     if output_data.exists():
       stamp=datetime.now().strftime('%Y%m%d_%H%M')
@@ -105,6 +111,13 @@ for tif in input_dir.glob('*tiff' or '*tif'):
    out = output_dir / f'{tif.stem}_mhs.tiff'
    print(f'Shranjeno: {mh(tif, out)}')
 
+
+#-----------------------------------------------------------------------------------------------------------------------------------
+#PRIKAZ HISTOGRAM STRETCHING 
+#-----------------------------------------------------------------------------------------------------------------------------------
+def histogram():
+   
+
 #-----------------------------------------------------------------------------------------------------------------------------------
 #HITER PRIKAZ MULTIDIRECTIONAL HILLSHADE-ja z MATPLOTLIB-om
 #-----------------------------------------------------------------------------------------------------------------------------------
@@ -115,5 +128,4 @@ for tif in input_dir.glob('*tiff' or '*tif'):
 #im = ax.imshow(mhs_display, extent=ext)
 #ax.set_title("Multidirectional hillshade by RVT")
 #plt.show()
-
 
