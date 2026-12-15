@@ -17,14 +17,14 @@ files = [f for f in files if '.tiff.checkpoints' not in f]
 print('Files : ', files)
 
 
-def linear_stretching(
+def histogram_linear_stretching(
         input_dir,
         output,
         mode='percent',
         low_c=2.0,
         high_c=98.0,
         save_8bit=False
-):
+    ):
 
     data_dict = rvt.default.get_raster_arr(str(input_dir))
     dem = np.asarray(data_dict['array'], dtype=np.float64)
@@ -39,7 +39,28 @@ def linear_stretching(
     else: 
         raise ValueError('izbrani mode mora biti ali "PERCENT" ali  "VALUE" ')
 
-    #DODAJ ŠE LINEAR STRETCHING 
-    #PA 8-BITNI ČE ŽELIŠ 
-    #RVT
-    #SAVING - datetime!
+    stretch = np.full(dem.shape, np.nan, dtype=np.float32)
+    stretch[valid_mask] = np.clip((dem[valid_mask] - v_min) / (v_max - v_min), 0.0, 1.0)
+
+    if save_8bit:
+        out_arr=np.full(dem.shape, np.nan, dtype=np.uint8)
+        out_arr[valid_mask]=np.round(stretch[valid_mask] * 255)
+    else: 
+        out_arr=stretch
+        out_nodata=no_data
+
+    if output.exists():
+        stamp=datetime.now().strftime('%Y%m%d_%H%M')
+        output_raster=output_dir / f'{output.stem}_output_raster_{stamp}'
+        print(output_raster)
+
+    
+    rvt.default.save_raster(
+        src_raster_path=str(input_dir),
+        out_raster_path=str(output_raster),
+        out_raster_arr=out_arr,
+        no_data=out_nodata
+    )
+    
+    return output_raster, v_min, v_max
+
