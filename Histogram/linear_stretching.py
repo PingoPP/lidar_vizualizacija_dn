@@ -52,7 +52,9 @@ def histogram_linear_stretching(
     if output.exists():
         stamp=datetime.now().strftime('%Y%m%d_%H%M')
         output_raster=output_dir / f'{output.stem}_output_raster_{stamp}'
-        print(output_raster)
+    else:
+        print('Datoteka že obstaja')
+    #print(output_raster)
 
     
     rvt.default.save_raster(
@@ -63,4 +65,12 @@ def histogram_linear_stretching(
     )
     
     return output_raster, v_min, v_max
+
+for tif in input_dir.glob('*.tiff'):
+    out = output_dir / f'{tif.stem}_linear_stretched'
+    saved_path, v_min, v_max = histogram_linear_stretching(tif, out)
+    print(f'Shranjeno: {saved_path}')
+
+
+#ERROR : UnboundLocalError: local variable 'output_raster' referenced before assignment
 
