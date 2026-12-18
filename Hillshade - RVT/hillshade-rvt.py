@@ -1,6 +1,6 @@
 '''
 Avtor / Author: Jaka Dacar 
-Nazadnje spremenjeno / Last changed: 30.10.2026
+Nazadnje spremenjeno / Last changed: 18.12.2026
 Testirano / tested: 11.11.2026
 
 Ta algoritem je uporabljen za uporabo vizualizacijske tehnike - senčenja oz. hillshade s pomočjo RVT oz. Relief Visualization Toolbox (v nadaljevanju bom uporabil besedo 'hillshade')
@@ -16,7 +16,7 @@ import rvt.default
 import numpy as np
 from pathlib import Path
 #import rasterio as rio
-#import matplotlib.pyplot as plt 
+import matplotlib.pyplot as plt 
 import glob 
 from datetime import datetime
 
@@ -92,6 +92,23 @@ for tif in input_dir.glob('*.tiff'):
     out = output_dir / f'{tif.stem}_hillshade.tiff'
     print(f'Shranjeno: {run_hs(tif, out)}')
 
+
+#-----------------------------------------------------------------------------------------------------------------------------------
+#HISTOGRAM 
+#-----------------------------------------------------------------------------------------------------------------------------------
+
+data = rvt.default.get_raster_arr(str(out))
+streched = np.asarray(data['array'], dtype=np.float32)
+valid = np.isfinite(streched)
+
+histogram, bin_edges = np.histogram(streched[valid], bins=256, range=(0, 1))
+
+plt.figure()
+plt.title('Histogram of visualization Hillshade (without stretched)')
+plt.plot(bin_edges[:-1], histogram)
+plt.xlabel('pixel values')
+plt.ylabel('frecquency')
+plt.show()
 
 
 #-----------------------------------------------------------------------------------------------------------------------------------
