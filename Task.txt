@@ -68,3 +68,11 @@ OPENNESS vizualizacijo popravi in poglej, kako funkcionira na datoteki
 Poglej članek nekega italjsnekga gradu - la casta di mona 
 Diplomska naloga - dodaj interpolacija nekaj krateka, linear stretch ter postopek metodologije! 
 
+
+18.12
+
+Dodaj vsem vizualizacijam histogram 
+Testiraj "histogram - linear strecthed with saturation"
+PDAL izboljšal metodo interpolacije, da bo čim manj vidnih krilinga med točkami 
+
+
