@@ -1,6 +1,6 @@
 '''
 Avtor / Author: Jaka Dacar 
-Nazadnje spremenjeno / Last changed: 14.12.2026
+Nazadnje spremenjeno / Last changed: 18.12.2026
 Testirano / tested: 11.11.2026
 
 Ta algoritem je uporabljen za uporabo vizualizacijske tehnike - večsmerno senčenje oz. Multidirect Hillshade s pomočjo RVT oz. Relief Visualization Toolbox(v nadaljevanju bom uporabil besedo 'multidirectional hillshade')
@@ -30,6 +30,7 @@ import numpy as np
 #import rasterio as rio
 import glob
 from datetime import datetime
+import matplotlib.pyplot as plt
 
 #-----------------------------------------------------------------------------------------------------------------------------------
 #INPUT in OUTPUT 
@@ -111,7 +112,22 @@ for tif in input_dir.glob('*tiff'):
    out = output_dir / f'{tif.stem}_mhs.tiff'
    print(f'Shranjeno: {mh(tif, out)}')
 
+#-----------------------------------------------------------------------------------------------------------------------------------
+#HISTOGRAM
+#-----------------------------------------------------------------------------------------------------------------------------------
 
+data = rvt.default.get_raster_arr(str(out))
+streched = np.asarray(data['array'], dtype=np.float32)
+valid = np.isfinite(streched)
+
+histogram, bin_edges = np.histogram(streched[valid], bins=256, range=(0, 1))
+
+plt.figure()
+plt.title('Histogram of visualization Multidirectional hillshade (without stretched)')
+plt.plot(bin_edges[:-1], histogram)
+plt.xlabel('pixel values')
+plt.ylabel('frecquency')
+plt.show()
 #-----------------------------------------------------------------------------------------------------------------------------------
 #HITER PRIKAZ MULTIDIRECTIONAL HILLSHADE-ja z MATPLOTLIB-om
 #-----------------------------------------------------------------------------------------------------------------------------------
@@ -122,4 +138,5 @@ for tif in input_dir.glob('*tiff'):
 #im = ax.imshow(mhs_display, extent=ext)
 #ax.set_title("Multidirectional hillshade by RVT")
 #plt.show()
+
 
