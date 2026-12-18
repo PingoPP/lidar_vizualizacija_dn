@@ -120,7 +120,23 @@ for tif in input_dir.rglob('*.tiff'):
     print(f'Processing: {openness(tif, out)}')
     break
     
-    
+
+#-----------------------------------------------------------------------------------------------------------------------------------
+#HISTOGRAM
+#-----------------------------------------------------------------------------------------------------------------------------------
+
+
+data = rvt.default.get_raster_arr(str(out))
+stretched = np.asarray(data['array'], dtype=np.float32)
+valid = np.isfinite(stretched)
+histogram, edges_bin = np.histogram(stretched[valid], bins=256, range=(0, 1))
+
+plt.figure()
+plt.title('Histogram of visualisation POS-OPNS (without stretched)')
+plt.plot(edges_bin[:-1], histogram)
+plt.xlabel('pixel values')
+plt.ylabel('frecquency')
+plt.show()
 
 
 
