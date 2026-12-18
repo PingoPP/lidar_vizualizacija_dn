@@ -17,13 +17,123 @@ files = glob.glob('*.tiff',
 files = [f for f in files if '.tiff.checkpoints' not in f]
 print('Files : ', files)
 
+stretch_parameter = {
+    
+    'hillshade':{
+        'mode': 'percent',
+        'low': 2,
+        'high': 98
+    #2% odrez!
+    },
+    'multidirectional_hillshade':{
+        'mode': 'percent',
+        'low': 2,
+        'high': 98
+    #2% odrez!
+    },
+    'slrm_def':{
+    #SLRM, ki se uproablja na splošno
+        'mode': 'value',
+        'low': -1.0,
+        'high': 1.0
+    },
+    'slrm_flat':{
+    #SLRM, ki se uporablja za zelo raven teren
+        'mode': 'value',
+        'low': -0.5,
+        'high': 0.5
+    },
+    'slrm_steep':{
+    #SLRM, ki se uporablja za strm / razgiban teren
+        'mode': 'value',
+        'low': -2.0,
+        'high': 2.0
+    },
+    'opns_pos_def':{
+    #OPNS-POSITIVE, ki se uporablja na splošno
+        'mode': 'value',
+        'low': 65,
+        'high': 95,
+    },
+    'opns_pos_flat':{
+    #OPNS-POSITIVE, ki se uporablja za zelo raven teren
+        'mode': 'value',
+        'low': 85,
+        'high': 91,
+    },
+    'opns_pos_steep':{
+    #OPNS-POSITIVE, ki se uporablja za strm / razgiban teren
+        'mode': 'value',
+        'low': 55,
+        'high': 95,
+    },
+    'opns_neg_def':{
+    #OPNS-NEGATIVE, ki se uporablja na splošno
+        'mode': 'value',
+        'low': 60,
+        'high': 95
+    },
+    'opns_neg_flat':{
+    #OPNS-NEGATIVE, ki se uporablja za zelo raven teren
+        'mode': 'value',
+        'low': 75,
+        'high': 95
+    },
+    'opns_neg_steep':{
+    #OPNS-NEGATIVE, ki se uporablja za strm / razgiban teren
+        'mode': 'value',
+        'low': 45,
+        'high': 95
+    },
+    'svf_def':{
+    #SVF_def, ki se uporablja na splošno
+        'mode': 'value',
+        'low': 0.65,
+        'high': 1.0
+    },
+    'svf_flat':{
+    #SVF_flat, ki se uporablja za zelo raven teren
+        'mode': 'value',
+        'low': 0.9,
+        'high': 1.0
+    },
+    'svf_steep':{
+    #SVF_steep, ki se uporablja za strm / razgiban teren
+        'mode': 'value',
+        'low': 0.55,
+        'high': 1.0
+    }
+}
+
+visualization = 'multidirectional_hillshade' 
+
+"""
+    #'hillshade',
+    #'multidirectional_hillshade',
+    #'slrm_def',
+    #'slrm_flat',
+    #'slrm_steep',
+    #'opns_pos_def',
+    #'opns_pos_flat',
+    #'opns_pos_steep',
+    #'opns_neg_def',
+    #'opns_neg_flat',
+    #'opns_neg_steep',
+    #'svf_def',
+    #'svf_flat',
+    #'svf_steep'
+"""
+
+params = stretch_parameter[visualization] 
+
 
 def histogram_linear_stretching(
         input_dir,
         output,
-        mode='percent', #ali valule
-        low_c=2.0,
-        high_c=98.0,
+        stretch_parameter,
+        #mode='percent', #ali value
+        #low_c=2.0,
+        #high_c=98.0,
         save_8bit=False
     ):
 
@@ -33,6 +143,10 @@ def histogram_linear_stretching(
 
     valid_mask = np.isfinite(dem)
     #print(valid_mask)
+
+    mode = stretch_parameter['mode']
+    low_c = stretch_parameter['low']
+    high_c = stretch_parameter['high']
 
     if mode == 'percent': 
         v_min, v_max = np.percentile(dem[valid_mask], [low_c, high_c])
@@ -68,11 +182,11 @@ def histogram_linear_stretching(
         no_data=out_nodata
     )
     
-    return output, v_min, v_max
+    return output, v_min, v_max 
 
 for tif in input_dir.glob('*.tiff'):
-    out ='{output_dir} / {tif.stem}_linear_stretched'
-    saved_path, v_min, v_max = histogram_linear_stretching(tif, out)
+    out =f'{output_dir} / {tif.stem}_linear_stretched'
+    saved_path, v_min, v_max = histogram_linear_stretching(tif, out, params)
     print(f'Shranjeno: {saved_path}')
 
 data = rvt.default.get_raster_arr(str(saved_path))
@@ -82,6 +196,8 @@ valid = np.isfinite(stretched)
 histogram, bin_edges = np.histogram(stretched[valid], bins=256, range=(0, 1))
 
 plt.figure()
-plt.title('Histogram of linear stretching with saturation of [X]') #X = izbrana vizualizacija za katero je bil uporabljen histogram
+plt.title(f'Histogram of linear stretching with saturation of {visualization}') 
 plt.plot(bin_edges[:-1], histogram)
+plt.xlabel('pixel value')
+plt.ylabel('frecquency')
 plt.show()
