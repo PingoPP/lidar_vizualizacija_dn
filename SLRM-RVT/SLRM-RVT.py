@@ -1,6 +1,6 @@
 '''
 Avtor / Author: Jaka Dacar 
-Nazadnje spremenjeno / Last changed: 11.11.2026
+Nazadnje spremenjeno / Last changed: 20.12.2026
 Testirano / tested: 11.11.2026
 
 Ta algoritem je uporabljen za uporabo vizualizacijske tehnike - Simple Local Relief Model s pomočjo RVT oz. Relief Visualization Toolbox (v nadaljevanju bom uporabil besedo 'SLRM')
@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 from datetime import datetime
 import glob
+import matplotlib.pyplot as plt 
 #from osgeo import gdal
 #import os
 
@@ -59,6 +60,8 @@ def run_slrm(input_path,
     dem = np.asarray(data_dict['array'], dtype = np.float64)
     no_data = data_dict['no_data']
 
+    dem = dem.astype(np.float32)
+
     if dem.ndim != 2: 
         raise Exception('dem.ndim need be 2D!')
     if no_data is not None and not np.isnan(no_data):
@@ -69,15 +72,13 @@ def run_slrm(input_path,
         raise Exception('Radius_cell need be positive (same or more than 1)')
     if not (10000 >= ve_factor >= -10000):
         raise Exception('Ve_factor need be between 10000 and -10000')
-
     
     slrm_arr = rvt.vis.slrm(dem=dem,
                             radius_cell=radius_cell,
                             ve_factor=ve_factor,
                             no_data=no_data)
 
- 
-
+    
     if output_path.exists():
         stamp = datetime.now().strftime("%Y%m%d_%H%M")
         output_path = output_path.with_name(f"{output_path.stem}_{stamp}{output_path.suffix}")
@@ -85,16 +86,29 @@ def run_slrm(input_path,
     rvt.default.save_raster(
         src_raster_path=str(input_path),
         out_raster_path=str(output_path),
-        out_raster_arr=slrm_arr.astype(np.float32),
+        out_raster_arr=slrm_arr.astype('float32'),
         no_data=np.nan
     )
     return output_path
 
 #---------------------------------------------------------------
-# SHRANJEVANJE 
+# ZANKA ZA SHRANJEVANJE 
 #---------------------------------------------------------------
 
-for tif in input_dir.glob('*.tiff*'):
+for tif in input_dir.rglob('*.tiff*'):
     out = out_dir / f'{tif.stem}_slrm.tiff'
     print('Shranjeno:', run_slrm(tif, out, radius_cell=20))
     break
+
+data = rvt.default.get_raster_arr(str(out))
+streched = np.asarray(data['array'], dtype=np.float32)
+valid = np.isfinite(streched)
+
+histogram, bin_edges = np.histogram(streched[valid], bins=256, range=(0, 1))
+
+plt.figure()
+plt.title('Histogram of visualization Hillshade (without stretched)')
+plt.plot(bin_edges[:-1], histogram)
+plt.xlabel('pixel values')
+plt.ylabel('frecquency')
+plt.show()
