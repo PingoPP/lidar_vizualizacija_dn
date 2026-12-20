@@ -1,103 +1,130 @@
 '''
 Avtor / Author: Jaka Dacar 
 Nazadnje spremenjeno / Last changed: 20.12.2026
-Testirano / tested: 11.11.2026
 
-Ta algoritem je uporabljen za uporabo vizualizacijske tehnike - Simple Local Relief Model s pomočjo RVT oz. Relief Visualization Toolbox (v nadaljevanju bom uporabil besedo 'SLRM')
-That algorithm was made for visualisation tecnique - Simple Local Relief Model with the help by RVT or Relief Visualization Toolbox (in continute, I will use word 'SLRM')
+Ta algoritem je uporabljen za uporabo vizualizacijske tehnike - Sky View Factor s pomočjo metode RVT (v nadaljevanju bom uporabil besedo 'svf')
+    - v tej kodi bosta definirani positive in negative opns
+That algorithm was made for visualisation tecnique - Sky View Factor by a method RVT (in continute, I will use word 'svf')
+    - in this code will be defined positive and negative opns
 
 Algoritem je bil ustvarjen v sklopu diplomske naloge 
 Algorithm was made as part of bachelor thesis
 '''
 
-import rvt.vis
-import rvt.default
+
 from pathlib import Path
-import numpy as np
 from datetime import datetime
 import glob
-import matplotlib.pyplot as plt 
-#from osgeo import gdal
-#import os
-
-#---------------------------------------------------------------
-# INPUT in OUTPUT
-#---------------------------------------------------------------
+import rvt.vis
+import rvt.default
+import numpy as np
+#import rasterio as rio
+import matplotlib.pyplot as plt
 
 input_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga")
-out_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga\SLRM-RVT\output-data")
-out_dir.mkdir(parents=True, exist_ok=True)
+output_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga\SVF - RVT\output")
+output_dir.mkdir(parents=True, exist_ok=True)
 
-#---------------------------------------------------------------
-# INPUT tiff DATA 
-#---------------------------------------------------------------
+file = glob.glob('*.tiff' or '*.tif',
+                 root_dir=input_dir,
+                 recursive=True)
+file = [f for f in file if '.tiff_checkpoint' not in f]
+print(f'Files: {file}')
 
-#image_tiff = []
-
-#for i in glob.glob(os.path.join(input_dir, '*.tiff')):
-#    im = gdal.Open(os.path.join(input_dir, i))
-#    image_tiff.append(i)
-
-#print(i)
-
-files = glob.glob('*.tiff',
-                  root_dir=input_dir,
-                  recursive=True)
-files=[f for f in files if '.tiff_checkpoints' not in f]
-print(files)
-
-#---------------------------------------------------------------
-# SLRM 
-#---------------------------------------------------------------
-
-def run_slrm(input_path, 
-             output_path, 
-             radius_cell=20, 
-             ve_factor=1
+def opns_run(input_data: Path, 
+             output_data: Path,
+             ve_factor=1.0,
+             r_max=10,
+             svf_n_dir=16,
+             noise=0,
             ):
-    
-    data_dict = rvt.default.get_raster_arr(str(input_path))
-    dem = np.asarray(data_dict['array'], dtype = np.float64)
+
+    data_dict = rvt.default.get_raster_arr(str(input_data))
+    arr = np.asarray(data_dict['array'], dtype=np.float32)    
+
+    if arr.ndim == 3:
+        if arr.shape[0] == 1:
+            arr = arr[0]
+        elif arr.shape[-1] == 1:
+            arr=arr[:,:,0]
+        else: 
+            arr=arr[0]
+
+    dem = arr.astype(np.float32)
+
     no_data = data_dict['no_data']
+    resolution = data_dict['resolution']
+    resolution_x = resolution[0]
+    #resolution_y = resolution[1]
 
-    dem = dem.astype(np.float32)
 
-    if dem.ndim != 2: 
-        raise Exception('dem.ndim need be 2D!')
-    if no_data is not None and not np.isnan(no_data):
-        dem[dem == no_data] = np.nan
-    if dem.shape[0] <= 2 * radius_cell or dem.shape[1] <= 2 * radius_cell:
-        raise ValueError(f'dem.shape: {dem.shape} is too few for radius cell: {radius_cell}')
-    if radius_cell < 1:
-        raise Exception('Radius_cell need be positive (same or more than 1)')
+
+
+
+    #with rio.open(input_data) as src:
+    #    profile = src.profile
+    #    raster_2d = src.read(1)
+    #    no_data=src.nodata
+        #resolution_x = abs(src.transform.a)
+        #resolution_y = abs(src.transform.e)
+
+
+    #if not np.isclose(resolution_x, resolution_y):
+    #    raise ValueError('RVT need a single raster resolution')
+
+    if dem.ndim != 2:
+        raise ValueError(f'Input must be 2D, but got {dem.ndim}')
     if not (10000 >= ve_factor >= -10000):
-        raise Exception('Ve_factor need be between 10000 and -10000')
+        raise ValueError(f'Input ve_factor must be between -10000 and 10000, but got {ve_factor}.')
     
-    slrm_arr = rvt.vis.slrm(dem=dem,
-                            radius_cell=radius_cell,
-                            ve_factor=ve_factor,
-                            no_data=no_data)
+    svf_arr = rvt.vis.sky_view_factor(
+        dem=dem,
+        resolution=resolution_x,
+        compute_svf=True,
+        compute_opns=False,
+        compute_asvf=False,
+        svf_noise=noise,
+        svf_n_dir=svf_n_dir,
+        svf_r_max=r_max,
+        ve_factor=ve_factor,
+        no_data=no_data
+    )
 
-    
-    if output_path.exists():
-        stamp = datetime.now().strftime("%Y%m%d_%H%M")
-        output_path = output_path.with_name(f"{output_path.stem}_{stamp}{output_path.suffix}")
+    svf = svf_arr['svf'].astype(np.float32)
+
+    if output_data.exists():
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        output_data = output_data.with_stem(f'{output_data.stem}_{stamp}')
+
 
     rvt.default.save_raster(
-        src_raster_path=str(input_path),
-        out_raster_path=str(output_path),
-        out_raster_arr=slrm_arr.astype('float32'),
+        src_raster_path=str(input_data),
+        out_raster_path=str(output_data),
+        out_raster_arr=svf,
         no_data=np.nan
     )
-    return output_path
 
-#---------------------------------------------------------------
-# ZANKA ZA SHRANJEVANJE 
-#---------------------------------------------------------------
+    return output_data
 
-for tif in input_dir.rglob('*.tiff*'):
-    out = out_dir / f'{tif.stem}_slrm.tiff'
-    print('Shranjeno:', run_slrm(tif, out, radius_cell=20))
+
+    #profile.update(
+    #    driver='GTiff',
+    #    dtype='float32',
+    #    count=1,
+    #    compress='lzw',
+    #    nodata=no_data
+    #)
+
+  
+    #with rio.open(output_data, 'w', **profile) as dst:
+    #    dst.write(result, 1)
+    #
+    #return output_data
+
+
+for tif in input_dir.rglob('*.tiff' or '*.tif'):
+    out = output_dir / f'{tif.stem}_svf.tiff'
+    print(f'Processing: {opns_run(tif, output_data=out)}')
     break
 
 data = rvt.default.get_raster_arr(str(out))
@@ -112,4 +139,7 @@ plt.plot(bin_edges[:-1], histogram)
 plt.xlabel('pixel values')
 plt.ylabel('frecquency')
 plt.show()
+
+
+
     
