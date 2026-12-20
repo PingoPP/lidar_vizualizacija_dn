@@ -74,5 +74,7 @@ Diplomska naloga - dodaj interpolacija nekaj krateka, linear stretch ter postope
 Dodaj vsem vizualizacijam histogram 
 Testiraj "histogram - linear strecthed with saturation"
 PDAL izboljšal metodo interpolacije, da bo čim manj vidnih krilinga med točkami 
+Popravi neg opns!
+Testiraj histogram za vse vizualizacije 
 
 
