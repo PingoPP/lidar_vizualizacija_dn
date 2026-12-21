@@ -1,6 +1,6 @@
 '''
 Avtor / Author: Jaka Dacar 
-Nazadnje spremenjeno / Last changed: 20.12.2026
+Nazadnje spremenjeno / Last changed: 21.12.2026
 Testirano / tested: 11.11.2026
 
 Ta algoritem je uporabljen za uporabo vizualizacijske tehnike - odprtost oz. Openness s pomočjo metode RVT (v nadaljevanju bom uporabil besedo 'opns')
@@ -131,7 +131,10 @@ for tif in input_dir.rglob('*.tiff'):
 data = rvt.default.get_raster_arr(str(out))
 stretched = np.asarray(data['array'], dtype=np.float32)
 valid = np.isfinite(stretched)
-histogram, edges_bin = np.histogram(stretched[valid], bins=256, range=(0, 1))
+histogram, edges_bin = np.histogram(stretched[valid], bins=256)
+
+print('Minimum', np.nanmin(stretched))
+print('Maximum', np.nanmax(stretched))
 
 plt.figure()
 plt.title('Histogram of visualisation POS-OPNS (without stretched)')
@@ -140,6 +143,12 @@ plt.xlabel('pixel values')
 plt.ylabel('frecquency')
 plt.show()
 
+
+
+
+
+
+    
 
 
 
