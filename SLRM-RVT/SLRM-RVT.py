@@ -1,6 +1,6 @@
 '''
 Avtor / Author: Jaka Dacar 
-Nazadnje spremenjeno / Last changed: 20.12.2026
+Nazadnje spremenjeno / Last changed: 22.12.2026
 Testirano / tested: 11.11.2026
 
 Ta algoritem je uporabljen za uporabo vizualizacijske tehnike - Simple Local Relief Model s pomočjo RVT oz. Relief Visualization Toolbox (v nadaljevanju bom uporabil besedo 'SLRM')
@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 #from osgeo import gdal
 #import os
 
-#---------------------------------------------------------------
+#--------------------------------------------------------------- 
 # INPUT in OUTPUT
 #---------------------------------------------------------------
 
@@ -52,7 +52,7 @@ print(files)
 
 def run_slrm(input_path, 
              output_path, 
-             radius_cell=20, 
+             radius_cell=10, 
              ve_factor=1
             ):
     
@@ -97,14 +97,20 @@ def run_slrm(input_path,
 
 for tif in input_dir.rglob('*.tiff*'):
     out = out_dir / f'{tif.stem}_slrm.tiff'
-    print('Shranjeno:', run_slrm(tif, out, radius_cell=20))
+    """
+    ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓                    
+    """
+    print('Shranjeno:', run_slrm(tif, out, radius_cell=10))    #PAZI NA TO ZANKO IN NUJNO SPREMENI PARAMETER, ČE SPREMINJAŠ PARAMETER!!!!!!!!!!!
+    """
+    ↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑
+    """
     break
 
 data = rvt.default.get_raster_arr(str(out))
 streched = np.asarray(data['array'], dtype=np.float32)
 valid = np.isfinite(streched)
 
-histogram, bin_edges = np.histogram(streched[valid], bins=256, range=(0, 1))
+histogram, bin_edges = np.histogram(streched[valid], bins=256)
 
 plt.figure()
 plt.title('Histogram of visualization Hillshade (without stretched)')
