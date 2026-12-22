@@ -107,21 +107,22 @@ stretch_parameter = {
 
 visualization = 'multidirectional_hillshade' 
 
+#Plonkec
 """
-    #'hillshade',
-    #'multidirectional_hillshade',
-    #'slrm_def',
-    #'slrm_flat',
-    #'slrm_steep',
-    #'opns_pos_def',
-    #'opns_pos_flat',
-    #'opns_pos_steep',
-    #'opns_neg_def',
-    #'opns_neg_flat',
-    #'opns_neg_steep',
-    #'svf_def',
-    #'svf_flat',
-    #'svf_steep'
+    'hillshade',
+    'multidirectional_hillshade',
+    'slrm_def',
+    'slrm_flat',
+    'slrm_steep',
+    'opns_pos_def',
+    'opns_pos_flat',
+    'opns_pos_steep',
+    'opns_neg_def',
+    'opns_neg_flat',
+    'opns_neg_steep',
+    'svf_def',
+    'svf_flat',
+    'svf_steep'
 """
 
 params = stretch_parameter[visualization] 
