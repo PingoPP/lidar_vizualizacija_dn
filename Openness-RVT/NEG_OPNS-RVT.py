@@ -1,7 +1,8 @@
 
+
 '''
 Avtor / Author: Jaka Dacar 
-Nazadnje spremenjeno / Last changed: 21.12.2026
+Nazadnje spremenjeno / Last changed: 25.12.2026
 Testirano / Tested: 11.11.2026
 
 Ta algoritem je uporabljen za vizualizacijsko tehniko - odprtost oz. Openness s pomočjo metode RVT (v nadaljevanju bom uporabil kratico 'opns').
@@ -14,6 +15,7 @@ This algorithm was created as part of a bachelor's thesis.
 '''
 
 import rvt.vis
+#import colorsys
 import rvt.default
 import numpy as np
 from pathlib import Path
@@ -68,7 +70,7 @@ def openness(tif=Path,
 
 
     #-----------------------------------------------------------------------------------------------------------------------------------
-    # OPENNESS - Positive in Negative
+    # OPENNESS - Negative
     #-----------------------------------------------------------------------------------------------------------------------------------
 
     #neg_arr = -dem
@@ -76,6 +78,15 @@ def openness(tif=Path,
         dem[arr == no_data] = np.nan
 
     neg_dem = -dem
+
+    #rvt.vis.byte_scale(
+    #    data=neg_dem, 
+    #    c_min=2,
+    #    c_max=2,
+    #    high=255,
+    #    low=0,
+    #    no_data=np.nan
+    #   )
 
     neg_arr = rvt.vis.sky_view_factor( 
         dem=neg_dem, # če želiš negativni opns, spremeni v neg_arr // if you want negative opns, change it to neg_arr 
@@ -103,6 +114,18 @@ def openness(tif=Path,
     #neg_opns = opns_arr['opns'].astype(np.float32)
 
     #-----------------------------------------------------------------------------------------------------------------------------------
+    # COLOR GRADIENT  
+    #-----------------------------------------------------------------------------------------------------------------------------------
+    #obrniti sivinsko lestvico white to black
+    #c_gradient = []
+    #for i in range (255, -1, -1)
+    #   c_gradient.append(i, i, i)
+    #neg_arr = c_gradient
+
+    
+    neg_opns = (np.nanmax(neg_opns) + np.nanmin(neg_opns)) - neg_opns
+
+    #-----------------------------------------------------------------------------------------------------------------------------------
     # SHRANJEVANJE NEG OPNS
     #-----------------------------------------------------------------------------------------------------------------------------------
 
@@ -124,21 +147,21 @@ def openness(tif=Path,
     # VISUALIZATION - NEGATIVE OPENNESS
     #-----------------------------------------------------------------------------------------------------------------------------------
 
-    fig, ax = plt.subplots(figsize=(10, 8))
+    #fig, ax = plt.subplots(figsize=(10, 8))
 
-    im = ax.imshow(neg_opns, cmap='gray_r')
-    ax.set_title('Negative Openness')
-    ax.axis('off')
+    #im = ax.imshow(neg_opns, cmap='gray_r')
+    #ax.set_title('Negative Openness')
+    #ax.axis('off')
 
-    plt.tight_layout()
+    #plt.tight_layout()
 
-    visualization_path = out_dir / f'{tif.stem}_neg_opns_gray.png'
+    #visualization_path = out_dir / f'{tif.stem}_neg_opns_gray.png'
 
-    if visualization_path.exists():
-        stamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        visualization_path = visualization_path.with_stem(
-            f'{visualization_path.stem}_{stamp}'
-        )
+    #if visualization_path.exists():
+    #    stamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    #    visualization_path = visualization_path.with_stem(
+    #        f'{visualization_path.stem}_{stamp}'
+    #    )
 
 
     return output
@@ -175,6 +198,10 @@ plt.xlabel('Pixel values')
 plt.ylabel('Frequency')
 plt.show()
 
+
+
+
+    
 
 
 
