@@ -3,32 +3,20 @@ Avtor / Author: Jaka Dacar
 Nazadnje spremenjeno / Last changed: 26.12.2026
 
 Namen:
-Algoritem omogoča združevanje več vhodnih datotek v formatu .laz,
-ponastavitev izbranih klasifikacij, filtriranje šumnih točk,
-klasifikacijo talnih točk z metodo SMRF ter interpolacijo
-izbranih točk z metodo IDW. Rezultat se izvozi v rastrski
-format GeoTIFF (.tif).
+Algoritem omogoča združevanje več vhodnih datotek v formatu .laz, ponastavitev izbranih klasifikacij, filtriranje šumnih točk, 
+klasifikacijo talnih točk z metodo SMRF ter interpolacijo izbranih točk z metodo IDW. Rezultat se izvozi v rastrski format GeoTIFF (.tif).
 
 Purpose:
-The algorithm enables merging multiple input files in .laz format,
-resetting selected classifications, filtering noise points,
-classifying ground points using the SMRF method, and interpolating
-selected points using IDW. The result is exported to GeoTIFF (.tif).
+The algorithm enables merging multiple input files in .laz format, resetting selected classifications, filtering noise points, 
+classifying ground points using the SMRF method, and interpolating selected points using IDW. The result is exported to GeoTIFF (.tif).
 
-Algoritem je bil razvit v okviru diplomske naloge.
-The algorithm was developed as part of a bachelor's thesis.
+Algoritem je bil razvit v okviru diplomske naloge. / The algorithm was developed as part of a bachelor's thesis.
 
 Literatura / References:
 
-[1] Štular, B., E. Lozić in S. Eichert 2023,
-Interpolation of airborne LiDAR data for archaeology.
-Journal of Archaeological Science: Reports 48, str. 1-16.
+[1] Štular, B., E. Lozić in S. Eichert 2023, Interpolation of airborne LiDAR data for archaeology. - Journal of Archaeological Science: Reports 48, str. 1-16.
 
-[2] Pingel, J. T., K. Clarke in W. A. McBride 2013,
-An Improved Simple Morphological Filter for the Terrain
-Classification of Airborne LiDAR Data.
-ISPRS Journal of Photogrammetry and Remote Sensing,
-str. 21-30.
+[2] Pingel, J. T., K. Clarke in W. A. McBride 2013, An Improved Simple Morphological Filter for the Terrain Classification of Airborne LiDAR Data. - ISPRS Journal of Photogrammetry and Remote Sensing, str. 21-30.
 '''
 
 
