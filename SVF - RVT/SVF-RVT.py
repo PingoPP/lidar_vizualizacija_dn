@@ -1,6 +1,6 @@
 '''
 Avtor / Author: Jaka Dacar 
-Nazadnje spremenjeno / Last changed: 20.12.2026
+Nazadnje spremenjeno / Last changed: 1.1.2026
 
 Ta algoritem je uporabljen za uporabo vizualizacijske tehnike - Sky View Factor s pomočjo metode RVT (v nadaljevanju bom uporabil besedo 'svf')
     - v tej kodi bosta definirani positive in negative opns
@@ -21,26 +21,33 @@ import numpy as np
 #import rasterio as rio
 import matplotlib.pyplot as plt
 
-input_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga")
-output_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga\SVF - RVT\output")
-output_dir.mkdir(parents=True, exist_ok=True)
+def get_path(input_dir, output_dir):
 
-file = glob.glob('*.tiff' or '*.tif',
-                 root_dir=input_dir,
-                 recursive=True)
-file = [f for f in file if '.tiff_checkpoint' not in f]
-print(f'Files: {file}')
+    if input_dir is None:
+        input_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga")
+    if output_dir is None:
+        output_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga\SVF - RVT\output")
+    output_dir.mkdir(parents=True, exist_ok=True)
 
-def opns_run(input_data: Path, 
+    file = glob.glob('*.tiff' or '*.tif',
+                    root_dir=input_dir,
+                    recursive=True)
+    file = [f for f in file if '.tiff_checkpoint' not in f]
+    print(f'Files: {file}')
+
+    return input_dir, output_dir
+
+def svf_run(
+             input_data: Path, 
              output_data: Path,
-             ve_factor=1.0,
              r_max=10,
              svf_n_dir=16,
              noise=0,
+             ve_factor=1.0,
             ):
 
     data_dict = rvt.default.get_raster_arr(str(input_data))
-    arr = np.asarray(data_dict['array'], dtype=np.float32)    
+    arr = np.asarray(data_dict['array'], dtype=np.float64)    
 
     if arr.ndim == 3:
         if arr.shape[0] == 1:
@@ -50,7 +57,7 @@ def opns_run(input_data: Path,
         else: 
             arr=arr[0]
 
-    dem = arr.astype(np.float32)
+    dem = arr.astype(np.float64)
 
     no_data = data_dict['no_data']
     resolution = data_dict['resolution']
@@ -90,7 +97,7 @@ def opns_run(input_data: Path,
         no_data=no_data
     )
 
-    svf = svf_arr['svf'].astype(np.float32)
+    svf = svf_arr['svf'].astype(np.float64)
 
     if output_data.exists():
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -121,23 +128,25 @@ def opns_run(input_data: Path,
     #
     #return output_data
 
+input_dir, output_dir = get_path(input_dir = None, output_dir = None)
 
 for tif in input_dir.rglob('*.tiff' or '*.tif'):
     out = output_dir / f'{tif.stem}_svf.tiff'
-    print(f'Processing: {opns_run(tif, output_data=out)}')
+    data = svf_run(tif, out)
+    print(f'Processing: {data}')
     break
 
 data = rvt.default.get_raster_arr(str(out))
-streched = np.asarray(data['array'], dtype=np.float32)
+streched = np.asarray(data['array'], dtype=np.float64)
 valid = np.isfinite(streched)
 
 histogram, bin_edges = np.histogram(streched[valid], bins=256, range=(0, 1))
 
 plt.figure()
-plt.title('Histogram of visualization Hillshade (without stretched)')
+plt.title('Histogram of visualization SVF (without stretched)')
 plt.plot(bin_edges[:-1], histogram)
 plt.xlabel('pixel values')
-plt.ylabel('frecquency')
+plt.ylabel('frequency')
 plt.show()
 
 
