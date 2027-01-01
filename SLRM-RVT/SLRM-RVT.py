@@ -1,6 +1,6 @@
 '''
 Avtor / Author: Jaka Dacar 
-Nazadnje spremenjeno / Last changed: 22.12.2026
+Nazadnje spremenjeno / Last changed: 1.1.2027
 Testirano / tested: 11.11.2026
 
 Ta algoritem je uporabljen za uporabo vizualizacijske tehnike - Simple Local Relief Model s pomočjo RVT oz. Relief Visualization Toolbox (v nadaljevanju bom uporabil besedo 'SLRM')
@@ -24,27 +24,38 @@ import matplotlib.pyplot as plt
 # INPUT in OUTPUT
 #---------------------------------------------------------------
 
-input_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga")
-out_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga\SLRM-RVT\output-data")
-out_dir.mkdir(parents=True, exist_ok=True)
+def get_path(input_dir, out_dir):
 
-#---------------------------------------------------------------
-# INPUT tiff DATA 
-#---------------------------------------------------------------
+    if input_dir is None:
+        input_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga")
+    
+    if out_dir is None:
+        out_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga\SLRM-RVT\output-data")
+    
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-#image_tiff = []
+    #---------------------------------------------------------------
+    # INPUT tiff DATA 
+    #---------------------------------------------------------------
 
-#for i in glob.glob(os.path.join(input_dir, '*.tiff')):
-#    im = gdal.Open(os.path.join(input_dir, i))
-#    image_tiff.append(i)
+    #image_tiff = []
 
-#print(i)
+    #for i in glob.glob(os.path.join(input_dir, '*.tiff')):
+    #    im = gdal.Open(os.path.join(input_dir, i))
+    #    image_tiff.append(i)
 
-files = glob.glob('*.tiff',
-                  root_dir=input_dir,
-                  recursive=True)
-files=[f for f in files if '.tiff_checkpoints' not in f]
-print(files)
+    #print(i)
+
+    files = glob.glob('*.tiff',
+                    root_dir=input_dir,
+                    recursive=True)
+    files=[f for f in files if '.tiff_checkpoints' not in f]
+    print(files)
+
+
+    return input_dir, out_dir
+
+
 
 #---------------------------------------------------------------
 # SLRM 
@@ -86,7 +97,7 @@ def run_slrm(input_path,
     rvt.default.save_raster(
         src_raster_path=str(input_path),
         out_raster_path=str(output_path),
-        out_raster_arr=slrm_arr.astype('float32'),
+        out_raster_arr=slrm_arr.astype('float64'),
         no_data=np.nan
     )
     return output_path
@@ -95,20 +106,29 @@ def run_slrm(input_path,
 # ZANKA ZA SHRANJEVANJE 
 #---------------------------------------------------------------
 
+input_dir, out_dir = get_path(input_dir=None, out_dir=None)
+
 for tif in input_dir.rglob('*.tiff*'):
     out = out_dir / f'{tif.stem}_slrm.tiff'
+    path = run_slrm(tif, out, radius_cell=10)
     """
     ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓                    
     """
-    print('Shranjeno:', run_slrm(tif, out, radius_cell=10))    #PAZI NA TO ZANKO IN NUJNO SPREMENI PARAMETER, ČE SPREMINJAŠ PARAMETER!!!!!!!!!!!
+    print('Shranjeno:', path)    #PAZI NA TO ZANKO IN NUJNO SPREMENI PARAMETER, ČE SPREMINJAŠ PARAMETER!!!!!!!!!!!
     """
     ↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑
     """
     break
 
+
+#---------------------------------------------------------------
+# HISTOGRAM
+#---------------------------------------------------------------
+
 data = rvt.default.get_raster_arr(str(out))
 streched = np.asarray(data['array'], dtype=np.float32)
 valid = np.isfinite(streched)
+
 
 histogram, bin_edges = np.histogram(streched[valid], bins=256)
 
