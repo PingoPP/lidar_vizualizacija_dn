@@ -1,8 +1,7 @@
 
-
 '''
 Avtor / Author: Jaka Dacar 
-Nazadnje spremenjeno / Last changed: 25.12.2026
+Nazadnje spremenjeno / Last changed: 1.1.2026
 Testirano / Tested: 11.11.2026
 
 Ta algoritem je uporabljen za vizualizacijsko tehniko - odprtost oz. Openness s pomočjo metode RVT (v nadaljevanju bom uporabil kratico 'opns').
@@ -27,17 +26,23 @@ import matplotlib.pyplot as plt
 # INPUT in OUTPUT
 #-----------------------------------------------------------------------------------------------------------------------------------
 
-input_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga")
-output_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga\Openness-RVT\output_data")
-output_dir.mkdir(parents=True, exist_ok=True)
+def get_path(input_dir, output_dir):
 
-files = glob.glob('*.tiff',
-                  root_dir=input_dir,
-                  recursive=True)
+    if input_dir is None:
+        input_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga")
 
-files = [f for f in input_dir.rglob('*.tiff') if '.tiff_checkpoint' not in f.name]
-print(f'Files: {files}')
+    if output_dir is None:
+        output_dir = Path(r"C:\Users\jakad\OneDrive\Desktop\diplomska naloga\Openness-RVT\output_data")
+    output_dir.mkdir(parents=True, exist_ok=True)
 
+    files = glob.glob('*.tiff',
+                    root_dir=input_dir,
+                    recursive=True)
+
+    files = [f for f in input_dir.rglob('*.tiff') if '.tiff_checkpoint' not in f.name]
+    print(f'Files: {files}')
+
+    return(input_dir, output_dir, files)
 #-----------------------------------------------------------------------------------------------------------------------------------
 # OPENNESS 
 #-----------------------------------------------------------------------------------------------------------------------------------
@@ -62,8 +67,8 @@ def openness(tif=Path,
     resolution_x = resolution[0]
     no_data = data_dict['no_data']
 
-    print(f'arr{dem}')
-    print(f'arr.ndim= {dem.ndim}')
+    #print(f'arr{dem}')
+    #print(f'arr.ndim= {dem.ndim}')
 
     if dem.ndim != 2:
         raise ValueError(f'Input must be 2D, but got {dem.ndim}')
@@ -171,6 +176,8 @@ def openness(tif=Path,
 # SHRANJEVANJE 
 #-----------------------------------------------------------------------------------------------------------------------------------
 
+input_dir, output_dir, files = get_path(input_dir=None, output_dir=None)
+
 saved_files = []
 
 for tif in files:
@@ -197,12 +204,3 @@ plt.plot(edges_bin[:-1], histogram)
 plt.xlabel('Pixel values')
 plt.ylabel('Frequency')
 plt.show()
-
-
-
-
-    
-
-
-
-    
